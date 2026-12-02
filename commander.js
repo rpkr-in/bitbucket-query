@@ -1196,9 +1196,9 @@ function processMacro(fragments, override) {
     const repositories = bitbucketQueryData.macro[macroName];
     fragments.shift();
     const urlSuffix = getSuffixPathForOpen(fragments);
-    repositories.map(repository => {
+    repositories.map((repository, index) => {
         const url = `https://bitbucket.org/${repository}/`;
-        openTab(url + urlSuffix, override);
+        openTab(url + urlSuffix, override, index > 0);
     });
 }
 
@@ -1274,7 +1274,7 @@ function getSuffixPathForOpen(fragments) {
 }
 
 /* Tabs */
-function openTab(url, override) {
+function openTab(url, override, overrideNewPage = false) {
     const behaviour = override || bitbucketQueryData.config?.tabBehaviour || DEFAULT_TAB_BEHAVIOUR;
 
     chrome.tabs.query({active: true, currentWindow: true}, (tabs) => {
@@ -1288,7 +1288,7 @@ function openTab(url, override) {
         } else {
             return;
         }
-        if (behaviour === 'same' || isChromePage) {
+        if (!overrideNewPage && (behaviour === 'same' || isChromePage)) {
                 if (currentTab.id !== undefined) {
                     chrome.tabs.update(currentTab.id, {url: url});
                 } else {
